@@ -69,7 +69,7 @@ Before starting the benchmark, run `scripts/set_cpu_freq.sh` to limit the CPU fr
 ### Extra Instructions
 Due to some problems encountered during benchmark on my local machine, `fmtlog`, `quill` and `reckless` did not fully cover all scenarios.  
 * Since we want to write logs as fast as possible, quill only tests the scenario under `BOUNDED`
-* In **Scenario 1**, `quill::QueueType::BoundedBlocking` lead the process be stuck, so this mode skips **Scenario 1**
+* In this report, `quill::QueueType::BoundedBlocking` skips **Scenario 1**: its producer slept between retries while the queue was full, so google benchmark, which sizes MinTime runs by CPU time, kept raising the iteration count and the run did not finish. It now retries without sleeping (`blocking_queue_retry_interval_ns = 0`) and completes **Scenario 1**
 * I did not find the interface to set the buffer size for `Nanolog`, so I only used the default buffer size with them
 
 **Due to personal limitations, if there are any errors, omissions, or lack of consideration, please feel free to correct me!**
@@ -155,7 +155,6 @@ advantage
 
 disadvantages
 * Log loss may occur in `quill::QueueType::BoundedDropping` mode
-* In `quill::QueueType::BoundedBlocking` mode, the test of **Scene 1** cannot be completed
 
 ### A little extra consideration
 `haclog` is developed in plain C, while `fmtlog`, `Nanolog` and `quill` are developed in C++; when it comes to the log library scenario, theoretically the upper limit of C++ implementation speed will be a little higher, as shown in the following two aspects  

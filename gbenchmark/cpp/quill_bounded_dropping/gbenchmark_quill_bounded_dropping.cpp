@@ -10,12 +10,10 @@
 
 std::once_flag init_flag;
 
-struct CustomFrontendOptions {
+struct CustomFrontendOptions : quill::FrontendOptions {
 	static constexpr quill::QueueType queue_type =
 		quill::QueueType::BoundedDropping;
-	static constexpr uint32_t initial_queue_capacity = 4 * 1024 * 1024;
-	static constexpr uint32_t blocking_queue_retry_interval_ns = 800;
-	static constexpr bool huge_pages_enabled = false;
+	static constexpr size_t initial_queue_capacity = 4 * 1024 * 1024;
 };
 
 using CustomFrontend = quill::FrontendImpl<CustomFrontendOptions>;

@@ -1,8 +1,6 @@
 #include <filesystem>
 #include <mutex>
 #include "log_msg/log_msg.h"
-// bounded blocking will lead benchmark can't finish in my laptop
-#define MIN_TIME 0
 #include "gbenchmark/log_gbenchmark.h"
 #include "quill/Backend.h"
 #include "quill/Frontend.h"
@@ -12,12 +10,13 @@
 
 std::once_flag init_flag;
 
-struct CustomFrontendOptions {
+struct CustomFrontendOptions : quill::FrontendOptions {
 	static constexpr quill::QueueType queue_type =
 		quill::QueueType::BoundedBlocking;
-	static constexpr uint32_t initial_queue_capacity = 4 * 1024 * 1024;
-	static constexpr uint32_t blocking_queue_retry_interval_ns = 800;
-	static constexpr bool huge_pages_enabled = false;
+	static constexpr size_t initial_queue_capacity = 4 * 1024 * 1024;
+	// retry without sleeping while the queue is full: google benchmark sizes
+	// MinTime runs by CPU time, which a sleeping producer hardly uses
+	static constexpr uint32_t blocking_queue_retry_interval_ns = 0;
 };
 
 using CustomFrontend = quill::FrontendImpl<CustomFrontendOptions>;

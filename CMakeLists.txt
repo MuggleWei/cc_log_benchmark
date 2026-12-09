@@ -287,7 +287,7 @@ if (benchmark_quill)
 	FetchContent_Declare(
 		quill
 		GIT_REPOSITORY https://github.com/odygrd/quill.git
-		GIT_TAG v8.1.1
+		GIT_TAG v14.1.0
 		GIT_SHALLOW TRUE
 		GIT_PROGRESS TRUE
 		)
