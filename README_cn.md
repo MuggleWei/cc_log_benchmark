@@ -70,7 +70,7 @@ analyzing CPU 7:
 ### 额外说明
 由于我本地机器的测试中遇到一些问题, 导致 quill 和 reckless 没有做到测试场景完全的覆盖
 * 由于希望日志写尽可能的快, 所以 quill 只测 `BOUNDED` 下的场景
-* quill 在 **场景1** 中, `quill::QueueType::BoundedBlocking` 导致进程卡死, 所以此模式跳过 **场景1**  
+* 本报告中 quill 的 `quill::QueueType::BoundedBlocking` 跳过了 **场景1**: 队列满时生产者线程在两次重试之间休眠, 几乎不占用 CPU 时间, 而 google benchmark 按 CPU 时间确定 MinTime 的迭代次数, 于是不断增加迭代次数, 测试无法结束. 现在基准测试设置了 `blocking_queue_retry_interval_ns = 0`, 生产者不再休眠而是立即重试, **场景1** 可以正常完成  
 * reckless 在 **场景1** 中会卡住, 所以 reckless 跳过 **场景1** 的测试
 * Nanolog 我并没有找到设置默认缓冲区的接口, 所以都只使用了默认的缓冲区大小
 
@@ -158,7 +158,6 @@ haclog 与 Nanolog 选择了方案 1, fmtlog 可选方案 1/2, quill 可选方�
 
 缺点
 * 在 `quill::QueueType::BoundedDropping` 模式下会出现日志丢失的情况
-* 在 `quill::QueueType::BoundedBlocking` 模式下, 无法完成 **场景1** 的测试
 
 ### 额外的一点考虑
 haclog 使用纯 C 开发, 而 fmtlog, Nanolog 和 quill 采用 C++ 开发; 当就日志库这个场景来说, 理论上 C++ 实现速度上限会更高, 表现为以下两个方面
